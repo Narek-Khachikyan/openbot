@@ -144,7 +144,7 @@ function openbotGuidance(namespace: string, tool: string): string {
         `Fields by kind: trigger trigger (${TRIGGER_KINDS.join("|")}), schedule {kind:daily|weekdays|weekly|hourly|custom,time:HH:mm,weekday:0-6,minute,expression:cron}; agent agentId (openbot.list_agents), task (agent's saved model settings, no overrides); llm prompt, system; condition rule (yes/no) or check (priority = high and count > 2), edges branch yes|no. llm or condition rule only: provider, model, effort if asked; approval question; output target notify|chat-channel channelId|channel connectionId, placeId (openbot.messaging_list_places)|github|discord|telegram|slack, message (replaces input); prompt text; image prompt, media image|video, model only if asked. text, note, shape have no edges. answer on agent, llm, webhook trigger: lines name: text|number|yes/no|list|a|b, name? optional. Use earlier {{name}} in task, prompt, system, question and output message, title, labels, person.`,
         'New mail (owner/admin) uses trigger=email and connectionId from openbot.email_mailboxes. Filter by folder (exact INBOX or sender rule path), from (addresses or @domain), text (subject substring, ignore case), files ("only" requires attachments, default "any").',
         TRIGGER_FIELD_RULE,
-        "Only person-started turns may edit, delete or run. OpenBot confirms deletes. Run only on request or to test. Tools do not wait. Read once and report progress.",
+        "Only person-started turns may edit, delete or run. OpenBot confirms deletes. Run only if asked or to test a build. Tools do not wait. Read once. Report state.",
       ].join("\n");
     case "email_mailboxes":
     case "email_find":
