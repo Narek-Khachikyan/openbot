@@ -117,6 +117,10 @@ export interface MainWindowBoundsRecorder {
 
 const BOUNDS_WRITE_DELAY_MS = 250;
 
+function isWindowsMinimizedPosition(bounds: Rectangle): boolean {
+  return bounds.x === -32_000 && bounds.y === -32_000;
+}
+
 export function createMainWindowBoundsRecorder({
   getMainWindow,
   readBounds,
@@ -129,7 +133,7 @@ export function createMainWindowBoundsRecorder({
 
   function queueWrite(): Effect.Effect<void, RemoteWorkflowError> {
     return Effect.suspend(() => {
-      if (!bounds) return write ? Deferred.await(write) : Effect.void;
+      if (!bounds || isWindowsMinimizedPosition(bounds)) return write ? Deferred.await(write) : Effect.void;
       const pending = { ...bounds };
       const previous = write;
       const done = Deferred.makeUnsafe<void, RemoteWorkflowError>();
@@ -162,6 +166,7 @@ export function createMainWindowBoundsRecorder({
       ),
     currentMainWindowBounds: () => bounds,
     rememberMainWindowBounds(next) {
+      if (isWindowsMinimizedPosition(next)) return;
       bounds = { ...next };
       if (writeTimer) clearTimeout(writeTimer);
       writeTimer = setTimeout(() => {
@@ -178,7 +183,8 @@ export function createMainWindowBoundsRecorder({
     flushMainWindowBounds: () =>
       Effect.suspend(() => {
         const window = getMainWindow();
-        if (window && !window.isDestroyed()) bounds = window.getNormalBounds();
+        const next = window && !window.isDestroyed() ? window.getNormalBounds() : null;
+        if (next && !isWindowsMinimizedPosition(next)) bounds = next;
         if (writeTimer) {
           clearTimeout(writeTimer);
           writeTimer = null;
